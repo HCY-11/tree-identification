@@ -1,0 +1,124 @@
+
+\vspace{-5px}
+\section{Data}
+\vspace{-5px}
+To evaluate the proposed segmentation method, we used two data sources. The first is 
+curated images containing multiple views of different types of objects in
+a stationary scene. The second was collected by the authors 
+in the "wild", containing images of 
+55 trees taken from multiple camera positions on different days; we use five of those scenes to compare the methods in this paper. The second data set is very challenging, with intricate fine structure represented by the tree branches and a non-stationary environment (e.g., changing cloud cover and lighting).
+
+\paragraph{MVImgNet dataset~\cite{yu23}.} The MVImgNet dataset contains 6.5 million multi-view images collected over 219,188 videos which include objects from 238 classes. We select five scenes from this dataset, each containing approximately 30 views. These scenes focus on objects such as a guitar, piano, basket, remote control, and a pillow.
+
+\paragraph{Multi-view images of trees collected by the authors.} To perform evaluation in a more challenging fine-structure setting, the authors collected 70 to 80 views of five trees in real-world settings, without performing any camera calibration or applying any filters. Adding to the challenge with these data, the authors do not enforce consistent lighting conditions across views. All images will be made publicly available if the paper is accepted.
+
+\begin{figure}[t]
+  \centering 
+  \includegraphics[width=0.7\linewidth]{figs/manual_trimaps.png}
+  \caption{Manual-trimap-based mattes. Each tree image is accompanied 
+  by a manual trimap and the matte output by ViTMatte when prompted with the manual trimap. We observe
+  that minimalistic coarse manual trimaps produce near perfect fine structure segmentation when used in 
+  conjunction with current foundation models.}
+  \label{fig:manual_trimaps}
+\end{figure}
+
+\vspace{-5px}
+\section{Experiments}
+The aim of the experimental evaluation is to provide evidence for the following
+claims.
+%
+\begin{enumerate}
+    \item Given sufficiently good trimaps, trimap-prompted FMs produce near-perfect segmentation.
+
+    \item Trimap-prompted FMs are robust. Coarse and noisy trimaps can still produce near-perfect segmentation.
+    Objects not present in the FM's training data can be segmented.
+
+    \item Our approach to building semi-automated trimaps is efficient and outperforms existing FMs, producing performance on par with human generated trimaps.
+\end{enumerate}
+%
+Due to space considerations, we provide only a subset of the results that support the
+above claims. The technical appendix has the full evaluation. Our result panels will 
+generally compare the original image with six algorithms:
+\begin{inparaenum}[(i)]
+\item {\bf (This paper)} Semi-automated trimap;
+\item  {\bf (This paper)} ViTMatte (a vision transformer) prompted by our semi-automated trimap;
+\item  {\bf (\emph{ab initio} FM)} SAM prompted with foreground pixels~\cite{kirillov23};
+\item   {\bf (\emph{ab initio} FM)} MAM with text prompt~\cite{li2023matting};
+\item  {\bf (\emph{ab initio} FM)} MAM with pixel prompts~\cite{li2023matting};
+\item {\bf (\emph{ab initio} model)} MVANet with no prompt~\cite{yu2024multi}. Specifically, we use the ViT-H variants of SAM and MAM, the
+ViTMatte-B variant trained on Composition-1k~\cite{xu2017deep} for ViTMatte, and the standard pre-trained model for MVANet.
+\end{inparaenum} All experiments were performed on a AMD EPYC 7413 24-Core processor with an A40 NVidia GPU.
+
+\begin{figure}[t]
+  \centering 
+  \includegraphics[width=0.7\linewidth]{figs/ablation.png}
+  \caption{Ablation study. Starting from the trimap in Figure~\ref{fig:motivation_2}, we gradually convert foreground (row~1), background (row~3) and all (row~5) pixels to unknown.
+  This is achieved by changing each of the relevant pixels
+  to unknown with some probability, ranging from 0 (on the left) to 1 (on the right)
+  in increments of 0.2.
+  For the trimaps in rows 1, 3, and 5, we show the corresponding ViTMatte output in rows 2, 4, and 6 respectively.
+  }
+  \label{fig:ablation}
+\end{figure}
+
+\begin{figure}[th!]
+  \centering 
+  \includegraphics[width=0.7\linewidth]{figs/results_all.png}
+  \caption[Evaluation on all 10 scenes]{Evaluation on all 10 scenes. Left to right: 
+  \begin{inparaenum}[(i)]
+    \item original image;
+    \item semi-automated trimap (ours);
+    \item corresponding matte output by ViTMatte (ours);
+    \item SAM matte (pixel prompt);
+    \item MAM matte (text prompt);
+    \item MAM matte (pixel prompt); 
+    \item MVANet (no prompt, zero-shot).
+    \end{inparaenum}
+    We observe that the semi-automated trimaps capture rich structure in each image. It is therefore no
+    surprise that the segmentation mattes produced from these semi-automated trimaps are superior to any of the
+    \emph{ab initio} foundation models.}
+  \label{fig:results}
+\end{figure}
+
+\subsection{Fine-Structure Segmentation Using Manual Trimaps}
+We first show that foundation models prompted by coarse trimaps can produce near-perfect segmentation.
+We use simple, coarse human-generated trimaps to make the case. Since generating manual trimaps requires significant effort (roughly five minutes per image), we only build manual trimaps for the first tree scene in the
+data. During the manual trimap generation process, we first mark as background an enclosure around the tree, akin
+to a rough bounding box. This is followed by a rough sketch of some of the main tree structures in the tree as foreground. In a few cases, we also indicate as background other fine-structure objects such as a neighboring tree or a lamp post.
+
+A selection of the manually generated trimaps and corresponding mattes is shown in Figure~\ref{fig:manual_trimaps}
+(more detailed results can be found in the technical appendix). In all cases, the matte is visually accurate and captures most of the complexity of the fine structure (a quantitative evaluation requires obtaining ground-truth segmentation which requires significant manual labor, i.e., on the order of hours per image, and we leave that analysis for future work). In rare cases,
+matting artifacts are caused by background objects whose color and texture are very similar to the tree branches. In such cases the \emph{ab initio} FMs typically also produce significant artifacts, as we will demonstrate in 
+Section~\ref{sec:comparison}.
+
+We emphasize that the manual trimaps required to get high quality fine structure in all examples are fairly coarse, when it comes to the foreground. Typically, labeling the tree trunk and a few big branches as foreground suffices.  The coarse bounding box identifies the unknown region. Finally, the region outside the bounding box provides the background model for the FM. We note that
+having sufficient background is essential for the FM used in our pipeline, namely ViTMatte (see Section~\ref{sec:ablation}). On the positive side, coarse labeling of background is generally easy because it does not entail fine-structure labeling. 
+The conclusion from our results is that moderately good trimaps are able to reliably produce excellent segmentation, when combined with the vision transformer ViTMatte.
+
+\subsection{Ablation Study Analyzing Trimap Quality}
+\label{sec:ablation}
+To assess the FM's robustness to the quality of the trimaps and the level of detail required,
+we provide an ablation study where we gradually deteriorate the trimap shown in Figure~\ref{fig:motivation_2}. In particular, we gradually add random noise (by switching a -1/+1 pixel to 0). We perform three sets
+of experiments where we add the noise to 
+\begin{inparaenum}[(i)]
+\item the foreground only;
+\item the background only; and,
+\item both the foreground and background. 
+\end{inparaenum}
+The results are shown in Figure~\ref{fig:ablation}. Two trends are worth noting. First, a balance of background and foreground detail is needed -- as more noise is added to either, the segmentation eventually deteriorates and includes multiple surrounding objects or excludes most of the tree. Furthermore, the FM is able to tolerate significant noise -- even with 60\% of noisy background pixels, the FM is able to produce a segmentation that is almost identical to the one produced with the original trimap. These results indicate that only moderately
+detailed, even noisy, trimaps suffice for excellent segmentation results. 
+Next, we show that such trimaps can be extracted using our semi-automated algorithm from 
+multi-view images.
+
+\subsection{Comparison Between Semi-Automated Trimaps and \emph{ab initio} Foundation Models}
+\label{sec:comparison}
+
+We now compare our semi-automated trimaps with several state-of-the-art segmentation/matting approaches, including SAM (with a pixel prompt), MAM (with both textual and pixel prompts) as well as MVANet~\cite{yu2024multi}. The matting/segmentation results are shown in Figure~\ref{fig:results}. The first observation is that the semi-automatic trimaps are very detailed, capturing rich foreground and background details, including prominent features of the fine structure such as trunks and large branches. Furthermore, the semi-automated trimaps provide detailed background information on nearby objects such as buildings and lamp posts. At the same time, the trimaps provide no information about distant background, such as the sky, due to insufficient data and changing features (e.g., clouds vs. clear sky). This is one of the limitations of our trimap construction: that background at infinity cannot
+be triangulated by existing scene reconstruction methods, and so such points at infinity do not 
+exist in our trimap. Addressing this issue is an important avenue for future work. Nevertheless,
+even our current trimaps, which do not identify background at infinity, are sufficient to
+extract superior segmentations.
+
+In terms of matting performance, the proposed trimap-based method results in consistently high quality mattings across all objects. The tree evaluation, in particular, demonstrates that our approach is able to distinguish the fine structure from complex background objects, albeit with some artifacts due to other trees in the image or particularly challenging settings where the tree has no large branches. The other objects, which do not exhibit pronounced fine structure, are almost perfectly segmented by the trimap (and in some cases the FM introduces unexpected artifacts, e.g.,~in the case of the pillow).
+
+It is worth noting that SAM performs great on non-fine-structure tasks such as the remote control or the pillow. This comes to show that fine-structure segmentation is a very challenging problem that may require a rethinking of FM training. Furthermore, that MAM model (which interacts iteratively with SAM) with textual prompts often performs well on trees. On the one hand, this indicates that SAM is capable of performing good segmentation even for fine structure. On the other, the textual prompt itself contains semantic information that may make the segmentation task easier.\footnote{We used the textual prompt ``The salient <obj>'' where <obj> is the name of the object (e.g., tree, piano).}

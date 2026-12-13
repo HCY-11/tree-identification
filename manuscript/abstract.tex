@@ -1,0 +1,12 @@
+\begin{abstract}
+Fine-structure image segmentation remains challenging even for state-of-the-art foundation models (FMs), regardless of the FM's input structure (e.g., image-only or multi-modal). 
+%In this paper, 
+For example, 
+we demonstrate that FMs often fail to segment tree branches (the fine structure)
+from backgrounds as obvious as the sky or a distant building. At the same time, we show that FMs perform significantly better if they are also provided with a 
+\emph{coarse} trimap (labeling pixels as foreground, background or unknown).
+The trimap need only capture the general shape of fine structure and background.
+Since obtaining detailed trimaps essentially amounts to solving the full segmentation task, we provide 
+a semi-automatic approach to build coarse trimaps from multi-view images. In particular, we 1) use established scene-reconstruction techniques to construct a three-dimensional point cloud of the scene and 
+2) ask the user to manually identify the foreground objects in the scene. With such minimal manual input, we construct sufficiently detailed trimaps that result in excellent fine-structure segmentation, as evaluated on objects from the MVImgNet dataset as well as multi-view tree images collected by the authors.
+\end{abstract}

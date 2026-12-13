@@ -1,0 +1,43 @@
+\section{Discussion}
+This paper presented a matting approach that leverages trimap-prompted foundation models. We proposed a semi-automated trimap generation method using multi-view images, where minimal human effort is required per scene. We presented an extensive evaluation that demonstrates that (i) trimap-prompted FMs can reliably produce near-perfect segmentation, even with noisy trimaps; (ii) our approach using semi-automated trimaps outperforms existing FM-based segmentation methods and is almost on par with human-generated trimap-based segmentation.
+
+It is important to highlight the benefits and limitations of the semi-automated trimap generation method that we proposed. On the one hand, semi-automated trimaps (see for example Figure~\ref{fig:motivation_2}) are quite rich because they are generated from a full reconstruction of the 3D scene. They can capture a significant part of the fine structure of both foreground and (nearby) background objects. This in turn provides sufficient (semantic) guidance for the FM and alleviates the well-known robustness and generalization issues that are observed in practically all deep learning settings. 
+
+\paragraph{Limitations of the Semi-Automated Trimap.}
+Our semi-automated trimaps do suffer from a few systematic
+limitations that provide interesting directions for future work:
+\begin{itemize}
+    \item 3D scenes cannot capture distant background such as the sky, due to insufficient data to triangulate points at infinity.
+
+    \item Point cloud projection onto individual images is not robust since foreground objects may not be densely represented, thus allowing background objects to be projected through ``holes" in the foreground. Occasionally,
+    an error in the COLMAP 
+    camera pose estimation can shift the foreground, identifying background pixels as foreground. 
+    This usually results in cloudiness in the segmented image because background gets mixed into the foreground. Ways to effectively deal
+    with the errors in camera pose estimation can significantly enhance the quality of the trimap used for segmentation.
+
+    \item A 3D scene can only be reconstructed in the multi-view setting, which may not be available in many cases. 
+\end{itemize}
+
+The first challenge can be addressed by combining different types of methods, e.g., use an FM such as SAM to segment ``easy'' background such as the sky, grass and other commonly seen objects. This approach would combine the best of both worlds, i.e.,~the geometric and semantic cohesion of 3D scenes and the pattern recognition capabilities of FMs.
+
+There are a variety of ways to handle the second challenge. For example, one can post-process the 3D point cloud by forming a ``ball'' around each foreground point, which can be separately projected to form a buffer between the foreground and background in the trimap. One could also process the trimap directly by filtering out noisy background points, or by using color/texture-based features and expanding regions by adding nearby pixels based on feature similarity.
+
+Overcoming the final challenge is the ultimate goal of fine-structure segmentation, as it is essentially the zero-shot segmentation problem that \emph{ab initio} FMs are designed to solve. The ablation study in Figure~\ref{fig:ablation} provides an indication that a trimap-based approach may be possible by iteratively querying the FM and refining the trimap. In particular, ViTMatte produces a good starting matte even with a fully uninformative trimap. Given this observation, one can use the FM's output matte in order to construct a follow-up trimap, e.g., by conservatively thresholding this matte to fill in more details in the trimap, and iterate until the process converges.
+
+% Finally, we these results 
+% suggest many promising future research directions to improve performance:
+% \begin{enumerate}
+% \item The semi-automated trimaps (see for example Figure~\ref{fig:motivation_2}) 
+% are quite rich because they are generated from a 
+% full reconstruction of the 3D scene. Can one improve the segmentation by fully 
+% exploiting the richness in the semi-automated trimaps?
+
+% \item More robust projection of the 3D point cloud onto the
+% individual images.
+
+% \item Combine different methods, e.g., foundation model-guided trimaps, to 
+% refine the trimaps?
+% One approach is to incrementally build refined trimaps by iterating the trimap plus
+% foundation model loop. For example, use an initial trimap to get a matte from a foundation model,
+% and then conservatively threshold this matte to fill in more details in the trimap.
+% \end{enumerate}

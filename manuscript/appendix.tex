@@ -1,0 +1,151 @@
+\newpage
+
+\appendix
+
+\section{Technical Appendix}
+\subsection{Implementation Details}
+When performing 3D reconstruction with COLMAP~\cite{schonberger16},
+we use the automatic reconstruction feature with shared intrinsics.
+The resulting sparse point cloud is then made dense through stereo fusion.
+After completing manual point segmentation via MeshLab~\cite{LocalChapterEvents:ItalChap:ItalianChapConf2008:129-136}, we perform minor color filtering on the tree images by omitting points where the blue component is greatest. We then project the background point cloud onto each of the camera views, followed by the foreground,
+using the PyCOLMAP Python bindings. These trimaps are then fed
+to the ViTMatte-B~\cite{yao24vitmatte} model trained on Composition-1k~\cite{xu2017deep} to produce our final results.
+
+When evaluating point-prompted SAM~\cite{kirillov23} and MAM~\cite{li2023matting},
+we manually scribble foreground regions for
+each of the images and randomly sample 10
+for input. When evaluating MAM with text prompts,
+we use the prompt ``The salient <obj>'' where
+<obj> is the name of the object.
+
+\subsection{Detailed Segmentation Results}
+
+We show more detailed results for 10 scenes, 5 tree scenes and 5 object scenes from the MVImgNet data set. 
+For each scene, we show 
+10 views and for each view there are is a row containing 7 images. 
+\begin{enumerate}[label={(\roman*)}]
+\item Original image of the scene.
+\item {\bf (This paper)} Semi-automated trimap.
+\item  {\bf (This paper)} ViTMatte (a vision transformer) prompted by our semi-automated trimap.
+\item  {\bf (\emph{ab initio} foundation model)} SAM prompted with foreground pixels~\cite{kirillov23}.
+\item   {\bf (\emph{ab initio} foundation model)} MAM with text prompt~\cite{li2023matting}.
+\item  {\bf (\emph{ab initio} foundation model)} MAM with pixel prompts~\cite{li2023matting}.
+\item {\bf (\emph{ab initio} foundation model)} MVANet with no prompt~\cite{yu2024multi}. %Specifically, we use the ViT-H variants of SAM and MAM, the
+%ViTMatte-B variant trained on Composition-1k~\cite{xu2017deep} for ViTMatte, and the standard pre-trained model for MVANet.
+\end{enumerate}
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[scale=0.35]{figs/tree0/panel_0.jpg}
+    \caption{Additional results for the first of five trees. Left to right: (i) original image; (ii) our generated trimap; (iii) our results; (iv) SAM results;
+    (v) MAM text-prompted results; (vi) MAM point-prompted results; (vii) MVANet results.}
+    \label{fig:comp_res1-app}
+\end{figure}
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[scale=0.35]{figs/tree6/panel_0.jpg}
+    \caption{Additional results for the second of five trees. Left to right: (i) original image; (ii) our generated trimap; (iii) our results; (iv) SAM results;
+    (v) MAM text-prompted results; (vi) MAM point-prompted results; (vii) MVANet results.}
+    \label{fig:comp_res2-app}
+\end{figure}
+
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[scale=0.35]{figs/tree17/panel_0.jpg}
+    \caption{Additional results for the third of five trees. Left to right: (i) original image; (ii) our generated trimap; (iii) our results; (iv) SAM results;
+    (v) MAM text-prompted results; (vi) MAM point-prompted results; (vii) MVANet results.}
+    \label{fig:comp_res3-app}
+\end{figure}
+
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[scale=0.35]{figs/tree18/panel_0.jpg}
+    \caption{Additional results for the fourth of five trees. Left to right: (i) original image; (ii) our generated trimap; (iii) our results; (iv) SAM results;
+    (v) MAM text-prompted results; (vi) MAM point-prompted results; (vii) MVANet results.}
+    \label{fig:comp_res4-app}
+\end{figure}
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[scale=0.35]{figs/tree47/panel_0.jpg}
+    \caption{Additional results for the fifth of five trees. Left to right: (i) original image; (ii) our generated trimap; (iii) our results; (iv) SAM results;
+    (v) MAM text-prompted results; (vi) MAM point-prompted results; (vii) MVANet results.}
+    \label{fig:comp_res5-app}
+\end{figure}
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=0.99\textwidth]{figs/tree_basket/panel_0.jpg}
+    \caption{Additional results for a basket object in MVImgNet. Left to right: (i) original image; (ii) our generated trimap; (iii) our results; (iv) SAM results;
+    (v) MAM text-prompted results; (vi) MAM point-prompted results; (vii) MVANet results.}
+    \label{fig:comp_res6-app}
+\end{figure}
+
+\newpage
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[scale=0.28]{figs/tree_guitar/panel_0.jpg}
+    \caption{Additional results for a guitar object in MVImgNet. Left to right: (i) original image; (ii) our generated trimap; (iii) our results; (iv) SAM results;
+    (v) MAM text-prompted results; (vi) MAM point-prompted results; (vii) MVANet results.}
+    \label{fig:comp_res7-app}
+\end{figure}
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=0.99\textwidth]{figs/tree_piano/panel_0.jpg}
+    \caption{Additional results for a piano object in MVImgNet. Left to right: (i) original image; (ii) our generated trimap; (iii) our results; (iv) SAM results;
+    (v) MAM text-prompted results; (vi) MAM point-prompted results; (vii) MVANet results.}
+    \label{fig:comp_res8-app}
+\end{figure}
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[scale=0.28]{figs/tree_pillow/panel_0.jpg}
+    \caption{Additional results for a pillow object in MVImgNet. Left to right: (i) original image; (ii) our generated trimap; (iii) our results; (iv) SAM results;
+    (v) MAM text-prompted results; (vi) MAM point-prompted results; (vii) MVANet results.}
+    \label{fig:comp_res9-app}
+\end{figure}
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[scale=0.235]{figs/tree_remote/panel_0.jpg}
+    \caption{Additional results for a remote object in MVImgNet. Left to right: (i) original image; (ii) our generated trimap; (iii) our results; (iv) SAM results;
+    (v) MAM text-prompted results; (vi) MAM point-prompted results; (vii) MVANet results.}
+    \label{fig:comp_res10-app}
+\end{figure}
+
+\FloatBarrier
+
+\section{Additional Comparisons of Manual versus Semi-Automated Trimaps}
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[height=0.9\textheight]{figs/tree0/panel_manual_compare_0.jpg}
+    \caption{Manual versus semi-automated trimaps. Left to right:
+    (i) original image; (ii) our generated trimap; (iii)
+    our results; (iv) manual trimap; (v) ViTMatte results
+    with manual trimap}
+    \label{fig:comp_res11-app}
+\end{figure}
+
+\FloatBarrier
+
+\section{Full Ablation Study Results}
+This section presents the full ablation study results, i.e., a more fine-grained version of Figure~\ref{fig:ablation}.
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[scale=0.28]{figs/tree0/panel_ablation_mask.jpg}
+    \caption{Full ablation study used to create Figure \ref{fig:ablation}. Starting from the trimap in Figure~\ref{fig:motivation_2}, we gradually convert foreground (row~1), background (row~3) and all (row~5) pixels to unknown.
+  This is achieved by changing each of the relevant pixels
+  to unknown with some probability, ranging from 0 (on the left) to 1 (on the right)
+  in increments of 0.1.
+  For the trimaps in rows 1, 3, and 5, we show the corresponding ViTMatte output in rows 2, 4, and 6 respectively.}
+    \label{fig:comp_res12-app}
+\end{figure}
+
+\FloatBarrier

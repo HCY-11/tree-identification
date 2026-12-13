@@ -1,0 +1,96 @@
+\section{Introduction}
+% Fine-structure objects like trees are difficult to segment due to their intricate borders.
+% Large-scale foundation models like Matting Anything Model (MAM) and Segment Anything Model (SAM) often fail on this task when provided with the relevant prompts.
+
+% Image matting is a task whose goal is to highlight the foreground of an image
+% by estimating pixel opacity. The key assumption is to treat an image $I$
+% as a convex combination of the foreground image $F$ and the background image $B$ using the matted image $\alpha$. That is, for each pixel $i$, it holds that
+% $$
+% I_i = \alpha_i F_i + (1 - \alpha_i)B_i
+% $$
+% where $\alpha_i \in [0, 1]$. 
+Image segmentation is a fundamental task in computer vision, with applications to autonomous driving~\cite{sun20}, wildlife preservation~\cite{nepovinnykh24}, satellite imaging~\cite{xu21}, etc. Despite the impressive progress over the last decade, especially with the
+advent of foundation models (FMs) such as Meta's Segment Anything Model (SAM)~\cite{kirillov23} and the Matting Anything Model (MAM)~\cite{li2023matting}, segmentation remains challenging in the presence of fine-structure objects such as trees, bicycles and animal coloration patterns. Consider, for example, the image of a tree shown in Figure~\ref{fig:motivation}.
+Both SAM and MAM (as prompted with either text or pixels) do broadly capture the
+tree, but also produce spurious effects by either capturing all the background behind the fine structure (branches) or including other objects such as the building and lamp post. Similar to other deep learning models~\cite{szegedy13}, FMs for fine-structure segmentation are not robust to inputs that may not have been directly observed in training data. We refer to FMs such as SAM and MAM, which require little
+or no human prompting, as \emph{ab initio} FMs. 
+
+\begin{figure}[t]
+  \centering 
+  \includegraphics[width=0.7\linewidth]{figs/motivation.png}
+  \caption[Foundation Models]{{\bf [Benchmark foundation models.]} State-of-the-art \emph{ab initio} foundation models for segmentation. Left to right: 
+  \begin{inparaenum}[(i)]
+  \item original image of a tree;
+  \item matting produced by SAM;
+  \item MAM (text prompt);
+  and,
+  \item MAM (pixel prompt). 
+  \end{inparaenum}
+  Foundation models capture high-level structure but 
+  have difficulty with fine structure, capturing artefacts and/or background in addition to the object.}
+  \label{fig:motivation}
+\end{figure}
+
+\begin{figure}[t]
+  \centering 
+  \includegraphics[width=0.7\linewidth]{figs/motivation_2.png}
+  \caption[Our Results]{{\bf [This paper.]} Trimap-guided mattes of the image in Figure~\ref{fig:motivation}. Left to right: 
+  \begin{inparaenum}[(i)]
+  \item manual trimap;
+  \item matte produced by ViTMatte using manual trimap;
+  \item semi-automated trimap using scene reconstruction;
+  \item matte produced by ViTMatte using semi-automated trimap; 
+  \end{inparaenum}
+  A minimal human generated trimap, together with a foundation model
+  captures the fine structure nearly perfectly. Our semi-automated trimap performance is
+  comparable to the manual trimap.}
+  \label{fig:motivation_2}
+\end{figure}
+
+  
+  An FM's segmentation performance can be significantly enhanced with more advanced prompting.
+In particular, the focus of this paper is the use of trimap prompts to enhance the performance of an FM. A trimap is a
+labeling of each pixel as foreground, background or unknown, to
+capture the general shape of the fine-structure and background objects. 
+In Figure~\ref{fig:motivation_2}, we show a coarse manually produced trimap that took few minutes
+for a human to generate (given an appropriate interface). This human-generated trimap captures 
+the general tree structure. When this human trimap is used as the prompt with a
+vision transformer such as ViTMatte~\cite{yao24vitmatte}, the result is a near perfect
+segmentation (see Figure~\ref{fig:motivation_2}). 
+An \emph{ab initio} vision transformer's robustness issues can be significantly alleviated when guided appropriately by a trimap, even if the trimap is not substantially detailed or precise.
+
+The conclusion is that simple
+human generated trimaps significantly improve FMs when it 
+comes to fine-structure segmentation. 
+However, even though the human trimap in Figure~\ref{fig:motivation_2} is simple, it took a few minutes of meticulous human input
+to create, which is a major obstacle to scalable image segmentation.
+This motivates the focus of this paper,
+$$\text{\emph{to create an algorithm for semi-automated trimap generation using minimal human input.}}$$
+The goal is that the semi-automated trimap should produce segmentations of the same quality as a manually-generated trimap, when used as prompts into FMs.
+Unfortunately, producing even coarse trimaps may be as challenging as the full segmentation task since it may require the same semantic understanding that is challenging for the existing \emph{ab initio} FMs.
+To alleviate this problem, we focus on the setting where we have multiple images of the same scene, the multi-view setting. We are not aware of any FM that is able to \emph{ab initio} segment fine structure
+by leveraging a
+multi-view setting. 
+Our methodology leverages multiple views
+by using mature scene reconstruction methods (e.g.,~COLMAP~\cite{schonberger16}) to produce a three-dimensional (3D) point cloud that represents the common objects across all images. While reconstruction methods may also struggle to capture fine-structure objects due to insufficient data, they may be able to reconstruct the more pronounced parts of such objects (e.g., the trunk and big branches of the tree in Figure~\ref{fig:motivation}), which often provides enough information to generate a useful trimap for the FM to segment the rest of the object. Our algorithm is summarized as follows.
+\begin{enumerate}
+\item Use multiple images in a scene reconstruction algorithm such as COLMAP~\cite{schonberger16} to produce
+a 3D point cloud representation of the scene as well as the camera pose for each image.
+
+\item Use minimal human input to identify the relevant objects in the 3D scene that should be segmented (the
+foreground). All other points in the point cloud are background.
+
+\item Project the point cloud back onto each camera to produce the coarse semi-automated trimap.
+
+\item Use the semi-automated trimap as prompt to a vision transformer FM such as 
+ViTMatte~\cite{yao24vitmatte}.
+\end{enumerate}
+The human effort is minimal, amounting to around five minutes, to identify the foreground 
+objects in the 3D scene, 
+which suffices to create coarse trimaps for all the images of the scene.
+An example semi-automated trimap generated by our workflow 
+is shown in Figure~\ref{fig:motivation_2}, with similar segmentation performance to its manual counterpart.
+
+We evaluate our approach on a number of fine-structure objects from the MVImgNet dataset~\cite{yu23}, including a piano, guitar and basket. Furthermore, we collected multi-view images of several trees in non-curated settings (such as the one in Figure~\ref{fig:motivation}) in order to provide multi-faceted evaluation. We note that human generated 
+trimaps result in excellent segmentation performance on all considered images. Furthermore, the semi-automated trimap approach provides a significant improvement over single-image \emph{ab initio} FM segmentation and is frequently on par with the manual trimap
+results. 

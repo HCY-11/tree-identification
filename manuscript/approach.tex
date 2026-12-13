@@ -1,0 +1,35 @@
+\begin{algorithm}[t]
+\caption{Semi-Automated Trimap Generation}
+\label{alg:trimap_based_segmentation}
+\begin{algorithmic}[1]
+\INPUT Multi-view images of the same scene: $\mathcal{X} = \{x_1, \dots, x_N \mid x_i \in \mathbb{R}^n\}$
+   \State \# Generate a 3D point cloud, $\mathcal{V}$, and camera poses, $\mathcal{P}$, using a scene reconstruction method~\cite{schonberger16}
+   \State $\mathcal{V}, \mathcal{P} \gets scene\_reconstruction(\mathcal{X})$
+   \State \# Manually label the 3D point cloud into foreground, $\mathcal{V}_F$, and background, $\mathcal{V}_B$
+   \State $\mathcal{V}_F, \mathcal{V}_B \gets label(\mathcal{V})$
+   \State \# Generate trimaps by projecting the labeled 3D point clouds onto each camera frame
+   \State $\mathcal{T} \gets \emptyset$
+   \For{\textbf{each} $i$ in $\{1, \dots, N\}$}
+   \State $t_i \gets \mathbf{0}^n$
+   \State $bg\_indices \gets \pi(\mathcal{V}_B, P_i)$
+   \State $fg\_indices \gets \pi(\mathcal{V}_F, P_i)$
+   \State $t_i[bg\_indices] \gets -1$
+   \State $t_i[fg\_indices] \gets 1$
+   \State $\mathcal{T} \gets \mathcal{T} \cup \{t_i\}$
+   \EndFor
+\State \textbf{return} $\mathcal{T}$
+\end{algorithmic}
+\end{algorithm}
+
+\section{Semi-Automated Trimap Generation Using Multi-View Images}
+This section presents our semi-automated approach to producing trimaps for fine-structure segmentation. As mentioned above, we consider the multi-view case, i.e., for each object we are given $N$ images $x_1, \dots, x_N$. The proposed method consists of two steps, scene reconstruction and trimap generation, described next. A high-level description is provided in Algorithm~\ref{alg:trimap_based_segmentation}.
+
+\subsection{Scene Reconstruction}
+Intuitively, the scene reconstruction problem entails constructing a 3D structure from a collection of multi-view images of the same scene~\cite{schonberger16}. A 3D structure is a point cloud, where each point is observed from at least a few images so that it can be properly triangulated. While our proposed framework is orthogonal to the specific scene reconstruction algorithm, we chose the COLMAP algorithm~\cite{schonberger16} due to its ease of use and robust performance on the images considered in our paper. Specifically, COLMAP works by constructing a scene graph (where images with overlapping features have an edge between them) and then iteratively registering new images, performing triangulation, and refining the reconstruction using bundle assignment. The final output of COLMAP is a 3D point cloud $\mathcal{V} = \{v_1, \dots, v_K\} \subseteq \mathbb{R}^3$ as well as estimated camera poses (i.e., projection matrices from the world frame to the each camera frame) for all input images, $P_1, \dots, P_N$.
+
+\subsection{Semi-Automated Trimap Generation}
+To generate the trimaps, we assume we are given multi-view images of the same scene, along with corresponding camera poses, $(x_1, P_1), \dots, (x_N, P_N)$ as well as a 3D point cloud for that scene, $\mathcal{V} = \{v_1, \dots, v_K\}$. The trimap generation procedure consists of two steps: point cloud labeling and trimap projection.
+
+\paragraph{Manual 3D scene labeling.} This is the only manual step in our algorithm and has to be performed once per scene, i.e.,~all trimaps for the same scene can be generated based on the labeled 3D scene. In particular, we ask the user to identify all foreground points in the 3D scene, thereby separating the point cloud into two disjoint sets $\mathcal{V} = \mathcal{V}_F \cup \mathcal{V}_B$, for foreground and background respectively. Note that this step can be performed very efficiently. In our experiments, we use MeshLab \cite{LocalChapterEvents:ItalChap:ItalianChapConf2008:129-136} and minor color-based filtering to perform this separation, taking about five minutes per scene.
+
+\paragraph{Trimap projection.} Given a labeled 3D scene, $\mathcal{V} = \mathcal{V}_F \cup \mathcal{V}_B$, we can now generate the trimap for each image by projecting the 3D scene onto the camera frame for that image. Let ${\pi(\mathcal{V}, P_i) = \{P_i[v_j\; 1]^T \mid v_j \in \mathcal{V}\}}$ be a function that projects all points in $\mathcal{V}$ using $P_i$. Consider any image-camera pair $(x_i, P_i)$. To generate a trimap $t_i$, we first initialize $t_i$ to 0, i.e., all pixels have unknown values. We proceed by projecting the background 3D points to $t_i$, $\pi(\mathcal{V}_B, P_i)$, and setting the corresponding trimap pixels to -1. Finally, we project the foreground points as well,  $\pi(\mathcal{V}_F, P_i)$, and set the corresponding trimap pixels to 1. In essence, this process ensures that all points in the 3D scene which are in the current camera frame will be labeled in the resulting trimap. Given the trimap, we can obtain the final image matte using $g(x_i, t_i)$, where $g$ is an FM as described in Section~\ref{sec:setup}.

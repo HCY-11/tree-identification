@@ -1,0 +1,66 @@
+\paragraph{Related work.}
+% Rado: may need to merge with the next section
+
+% \subsection{Image segmentation}
+% % - Transformer-based methods
+% % - SAM
+% % - DIS-5k - MVANet, ISNET, etc
+
+Image segmentation can be broadly divided into several categories depending on the specific task. In instance segmentation,
+each object is treated independently and labeled accordingly \cite{he2017mask, wang2020solov2}. On the other hand,
+semantic segmentation methods attempt to label objects based on semantic category (e.g.
+car, house, cat) \cite{badrinarayanan2017segnet, ronneberger2015u}. Combining
+these two tasks creates the panoptic segmentation task, which includes both quantifiable (e.g. trees, people, cars) and non-quantifiable (e.g. sky, grass, road) objects \cite{kirillov2019panoptic}.
+%\paragraph{General-purpose models.}
+Recently, interest in general-purpose segmentation models has led to the development
+of unified methods \cite{cheng2022masked, hassani2023neighborhood,  jain2023oneformer, qin2023freeseg}, which observe
+generalization to all three variants of the segmentation task. Extending
+these works, SAM \cite{kirillov23} leverages large-scale training data
+and user-provided prompts to segment any object with impressive
+generalization capabilities. %However, SAM often fails to capture fine-structures,
+%producing a coarse segmentation instead.
+
+%\paragraph{Dichotomous image segmentation.}
+Dichotomous image segmentation (DIS)~\cite{qin2022highly} is a segmentation task involving
+high-resolution images with extremely fine-grained labels. With the introduction
+of their dataset, Qin et al. present IS-Net~\cite{qin2022highly}, the first tailored DIS method which adapts
+a $\text{U}^2$-Net for the backbone and learns with intermediate supervision
+to prevent overfitting. Proceeding this method, UDUN~\cite{pei2023unite} employs a unite-divide-unite
+framework to separate and fuse trunk-structure and fine-structure information for DIS.
+Another work, FP-DIS~\cite{zhou2023dichotomous}, finds that frequency priors are useful in determining the borders
+of fine-structures. The flexibility of SAM influenced HQ-SAM~\cite{ke2024segment}, which attempts to extend SAM to DIS by inserting learnable tokens and adding global-local feature fusion.
+Most recently, MVANet~\cite{yu2024multi} established the state-of-the-art in DIS
+by simulating multi-view priors for comprehensive visual information.
+
+%\subsection{Image matting}
+% - DL-based methods
+% - Automatic Image Matting (Trimap-free methods)
+% - MAM
+Image matting is closely related to image segmentation. Instead of a discrete binary mask, image matting produces a continuous alpha matte. 
+% Specifically, an image $I$ is assumed
+% to be a convex combination of a foreground image $F$ and a background image $B$
+% weighted by the alpha matte $\alpha$:
+% $$
+% I = \alpha F + (1 - \alpha)B
+% $$
+% Due to the ill-posed nature of this problem, it is common for methods to require a user-provided trimap for guidance. 
+Early methods use pixel-level features to
+determine the appropriate matte values in unknown regions~\cite{aksoy2017designing, chen2013knn, he2010fast}. More recently, trimap-based deep learning methods~\cite{park2022matteformer, sun2021semantic, xu2017deep, yao24vitmatte}
+have become prevalent due to their improved accuracy. Since drawing
+trimaps is a time-consuming process, automatic trimap generation \cite{cho2016automatic, hsieh2013automatic} emerged as a tangential
+research direction.
+Other methods attempt to
+circumvent the use of trimaps entirely~\cite{chen2022pp, li2021deep, qiao2020attention}.
+However, due to the lack of auxiliary input, these
+methods are often less controllable and prone to producing
+inaccurate results~\cite{li2023deep}.
+More recently, the advent of FMs like
+SAM~\cite{kirillov23} and CLIP~\cite{radford2021learning}
+has permitted the development of FM-based methods~\cite{li2023matting, li2023referring}. 
+Among these methods is MAM, which refines SAM masks via a mask-to-matte module. This allows MAM to capture fine structures while exhibiting SAM's generalization capabilities. 
+% \footnote{Henry, do we have a citation for this claim?}
+
+% \subsection{Multi-view stereo}
+% Given multiple views of a scene, a multi-view stereo (MVS) method attempts to
+% reconstruct a 3-D model of the scene. Traditional approaches involve
+% depth-map estimation followed by 3-D projections and fusion.

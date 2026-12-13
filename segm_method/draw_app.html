@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Drawing App</title>
+    <style>
+        canvas {
+            border: 1px solid #ccc;
+        }
+    </style>
+</head>
+<body>
+    <div style="position: absolute; left: 1%; bottom: 260px">
+        Input directory:
+        <input type="file" id="fileInput"
+            multiple directory webkitdirectory mozdirectory msdirectory odirectory>
+    </div>
+
+    <canvas id="imageCanvas" width="600px" height="800px"
+        style="position: absolute; left: 35%; top: 0; z-index: 0;"></canvas>
+    <canvas id="drawingCanvas" width="600px" height="800px"
+        style="position: absolute; left: 35%; top: 0; z-index: 0;"></canvas>
+    <button onclick="exportTrimap()"
+        style="position: absolute; left: 1%; bottom: 3%;">Save Trimap</button>
+    <button onclick="exportSegmentation()"
+        style="position: absolute; left: 1%; bottom: 6%;">Save Coarse Segmentation</button>
+
+    <label for="brushColor" style="position: absolute; left: 1%; bottom: 160px;">Brush Color:</label>
+    <select id="brushColor" onchange="changeBrushColor()"
+        style="position: absolute; left: 20%; bottom: 160px;">
+        <option value="black">Black</option>
+        <option value="white">White</option>
+    </select>
+
+    <label for="brushSize" style="position: absolute; left: 1%; bottom: 100px;">Brush Size:</label>
+    <input type="range" id="brushSize" min="1" max="20" value="2" onchange="changeBrushSize()"
+        style="position: absolute; left: 20%; bottom: 100px;">
+    <button onclick="startFillListener()" style="position: absolute; left:1%; bottom: 200px;">
+        Fill
+    </button>
+    <button onclick="undo()" style="position: absolute; left:10%; bottom: 200px;">
+        Undo
+    </button>
+    <button onclick="prevImage()" style="position: absolute; left:20%; bottom: 3%;">
+        Previous Image
+    </button>
+    <button onclick="nextImage()" style="position: absolute; left:90%; bottom: 3%;">
+        Next Image
+    </button>
+
+
+    <script src="draw_app.js"></script>
+</body>
+</html>
