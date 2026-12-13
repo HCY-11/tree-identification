@@ -4,7 +4,7 @@ This repository brings together tree-segmentation code, experiments, and the sou
 
 The manuscript studies how coarse foreground/background/unknown trimaps can help foundation models segment fine structures such as tree branches. Its semi-automated approach reconstructs a scene from multiple views, labels foreground and background points in the 3D point cloud, and projects those labels into each image to create trimaps.
 
-The repository also contains an interactive, Gaussian-mixture-based tree segmentation prototype described in the original project notes.
+The repository also contains an interactive tree segmentation prototype described in the original project notes.
 
 ## Manuscript
 
@@ -55,7 +55,7 @@ The repository also contains an interactive, Gaussian-mixture-based tree segment
 
 ## Repository contents
 
-- `SATS_Panel.py` and `SATS_Algorithm.py`: interactive Gaussian-mixture segmentation prototype.
+- `SATS_Panel.py` and `SATS_Algorithm.py`: interactive tree segmentation prototype.
 - `segm_method/`: point-cloud projection and trimap-generation utilities.
 - `segm_testing/`: sample inputs, outputs, and experiments.
 - `manuscript/`: paper source, compiled PDF, and all manuscript figures.
